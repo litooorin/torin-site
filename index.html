@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torin — 公共数字空间</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app.js"></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <main>
+    <span class="badge">CLOUDFLARE + SUPABASE // 全网公用版</span>
+    <h1>欢迎来到 Torin 数字社区</h1>
+    <p class="sub">支持全网访客邮箱注册登录，一起分享技术随笔、打卡留言，使用离线极客工具。</p>
+
+    <div class="grid" style="margin-bottom: 32px;">
+      <a href="/auth" class="card"><span class="badge">/auth</span><h3>🔐 账号中心</h3><p class="sub" style="margin:6px 0 0">使用邮箱注册或登录你的专属社区账号。</p></a>
+      <a href="/board" class="card"><span class="badge">/board</span><h3>💬 讨论区</h3><p class="sub" style="margin:6px 0 0">发布帖子、回复与交流，查看历史专栏。</p></a>
+      <a href="/lab" class="card"><span class="badge">/lab</span><h3>🛠️ 极客实验室</h3><p class="sub" style="margin:6px 0 0">进制转换、强密码生成、Base64 编解码与小工具。</p></a>
+      <a href="/focus" class="card"><span class="badge">/focus</span><h3>⏱️ 专注自习室</h3><p class="sub" style="margin:6px 0 0">25分钟极客番茄钟 + 每日待办清单。</p></a>
+      <a href="/notebook" class="card"><span class="badge">/notebook</span><h3>📝 随手笔记</h3><p class="sub" style="margin:6px 0 0">记录想法，内容保存在当前浏览器。</p></a>
+      <a href="/bookmarks" class="card"><span class="badge">/bookmarks</span><h3>🔖 网址收藏夹</h3><p class="sub" style="margin:6px 0 0">整理常用网站，收藏保存在当前浏览器。</p></a>
+      <a href="/habits" class="card"><span class="badge">/habits</span><h3>🌱 习惯打卡</h3><p class="sub" style="margin:6px 0 0">为每日习惯打卡，记录保存在当前浏览器。</p></a>
+      <a href="/dates" class="card"><span class="badge">/dates</span><h3>📅 纪念日</h3><p class="sub" style="margin:6px 0 0">记录重要日期，数据保存在当前浏览器。</p></a>
+      <a href="/convert" class="card"><span class="badge">/convert</span><h3>📏 单位换算</h3><p class="sub" style="margin:6px 0 0">快速换算长度、重量和温度。</p></a>
+      <a href="/draw" class="card"><span class="badge">/draw</span><h3>🎨 轻画板</h3><p class="sub" style="margin:6px 0 0">画下灵感，可下载为图片；画布保存在当前浏览器。</p></a>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <span class="badge" style="margin:0">✦ 每日中文一言</span>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn-ghost active" onclick="pickCat('all', this)">全部</button>
+          <button class="btn-ghost" onclick="pickCat('poem', this)">古风诗词</button>
+          <button class="btn-ghost" onclick="pickCat('geek', this)">极客编程</button>
+          <button class="btn-ghost" onclick="pickCat('scifi', this)">科幻哲理</button>
+          <button class="btn-ghost" onclick="pickCat('humor', this)">幽默吐槽</button>
+          <button class="btn-ghost" onclick="pickCat('inspire', this)">清醒励志</button>
+        </div>
+      </div>
+      <div id="qText" style="font-size:1.18rem; font-weight:600; margin-bottom:6px;"></div>
+      <div id="qFrom" style="font-size:0.85rem; color:var(--muted); text-align:right; margin-bottom:14px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px dashed var(--border); padding-top:12px;">
+        <button class="btn-ghost" onclick="copyQ()">📋 复制金句</button>
+        <button class="btn-ghost" onclick="nextQ()">🎲 换一条</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    initLayout("/");
+    const qs = [
+      { c: "poem", t: "大鹏一日同风起，扶摇直上九万里。", f: "李白《上李邕》" },
+      { c: "poem", t: "醉后不知天在水，满船清梦压星河。", f: "唐珙《题龙阳县青草湖》" },
+      { c: "poem", t: "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。", f: "苏轼《定风波》" },
+      { c: "poem", t: "长风破浪会有时，直挂云帆济沧海。", f: "李白《行路难》" },
+      { c: "geek", t: "空谈误国，把代码拿出来给我看。", f: "Linus Torvalds" },
+      { c: "geek", t: "世上只有 10 种人：懂二进制的，和不懂二进制的。", f: "程序员经典" },
+      { c: "geek", t: "简洁，是系统可靠性的第一前提。", f: "计算机科学家 Dijkstra" },
+      { c: "geek", t: "如果一段代码跑通了，在弄明白为什么之前，千万别乱动它。", f: "工程生存法则" },
+      { c: "scifi", t: "给岁月以文明，而不是给文明以岁月。", f: "刘慈欣《三体》" },
+      { c: "scifi", t: "弱小和无知不是生存的障碍，傲慢才是。", f: "刘慈欣《三体》" },
+      { c: "scifi", t: "我们都在阴沟里，但仍有人仰望星空。", f: "奥斯卡·王尔德" },
+      { c: "scifi", t: "任何足够先进的技术，初看都与魔法无异。", f: "阿瑟·克拉克" },
+      { c: "humor", t: "只要我够快，Bug 就追不上我的提交速度。", f: "极客冷幽默" },
+      { c: "humor", t: "我不是在摸鱼，我是在给大脑做底层内存垃圾回收。", f: "效率摸鱼学" },
+      { c: "humor", t: "遇到困难不要慌，先睡一觉，醒来发现困难还在，但你精神多了。", f: "人间清醒语录" },
+      { c: "inspire", t: "种一棵树最好的时间是十年前，其次是现在。", f: "丹比萨·莫约" },
+      { c: "inspire", t: "保持好奇心，是对抗世界平庸的最好武器。", f: "极客宣言" }
+    ];
+    let curCat = "all", curItem = qs[0];
+    function pickCat(cat, btn) {
+      curCat = cat;
+      document.querySelectorAll(".card .btn-ghost").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      nextQ();
+    }
+    function nextQ() {
+      const pool = curCat === "all" ? qs : qs.filter(x => x.c === curCat);
+      curItem = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById("qText").textContent = "“" + curItem.t + "”";
+      document.getElementById("qFrom").textContent = "—— " + curItem.f;
+    }
+    function copyQ() {
+      navigator.clipboard.writeText(`${curItem.t} —— ${curItem.f}`);
+      alert("已复制到剪贴板！");
+    }
+    nextQ();
+  </script>
+</body>
+</html>
+
